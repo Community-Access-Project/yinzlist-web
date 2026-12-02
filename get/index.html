@@ -98,14 +98,25 @@ h1 {
   <footer><p class="small">Yinzlist is a free app from <a href="https://communityaccessproject.org">Community Access Project Inc.</a>, a 501(c)(3) nonprofit.</p></footer>
 </div>
 
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H43BHQ7HCW"></script>
 <script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-H43BHQ7HCW');
+
 (function () {
   var APP_STORE_URL = 'https://apps.apple.com/us/app/yinzlist/id6813962070';
   // Only iPhone goes straight to the App Store
   var ua = navigator.userAgent;
   var phone = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (!APP_STORE_URL || !phone) return;
-  window.location.replace(APP_STORE_URL);
+  // Hold the redirect until GA4 has the event, one second at most,
+  // so a blocked tag never leaves the page stuck.
+  var gone = false;
+  function go() { if (!gone) { gone = true; window.location.replace(APP_STORE_URL); } }
+  gtag('event', 'invite_redirect', { event_callback: go, event_timeout: 1000 });
+  setTimeout(go, 1000);
 })();
 </script>
 </body>
