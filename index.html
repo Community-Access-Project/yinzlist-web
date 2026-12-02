@@ -392,8 +392,20 @@ footer nav a { text-decoration: none; }
 
   // The conversion Google Ads counts: the download itself happens on Apple's side.
   document.querySelectorAll('a.store').forEach(function (a) {
-    a.addEventListener('click', function () {
+    a.addEventListener('click', function (e) {
       gtag('event', 'app_store_click', { link_location: a.dataset.where });
+      // A new tab leaves this page open, so the event has time to send.
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) {
+        gtag('event', 'conversion_event_outbound_click_1');
+        return;
+      }
+      // Otherwise hold the navigation until Google has it, two seconds at most,
+      // or a blocked tag would leave the button dead.
+      e.preventDefault();
+      var gone = false;
+      function go() { if (!gone) { gone = true; window.location = a.href; } }
+      gtag('event', 'conversion_event_outbound_click_1', { event_callback: go, event_timeout: 2000 });
+      setTimeout(go, 2000);
     });
   });
 
